@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,36 +11,58 @@ public class Visuals : MonoBehaviour
     public Vector2 worldTargetPos;
     public Vector2 ballPosition;
     
-    void Start()
+    void Awake() 
     {
-        lineRenderer = gameObject.AddComponent<LineRenderer>();
-        
+        lineRenderer = GetComponent<LineRenderer>();
+
         lineRenderer.material = new Material(Shader.Find("Sprites/Default"));
-       
         lineRenderer.useWorldSpace = true;
-        
         lineRenderer.startWidth = lineWidth;
         lineRenderer.endWidth = lineWidth;
-        lineRenderer.startColor = Color.red;
-        lineRenderer.endColor = Color.red;
+        lineRenderer.startColor = Color.white;
+        lineRenderer.endColor = Color.white;
     }
 
     void Update()
     {
-
+        
         ballPosition = new Vector2(basketball.transform.position.x, basketball.transform.position.y);
         
         if (Mouse.current != null)
         {
             Vector2 screenPosition = Mouse.current.position.ReadValue();
-            Vector2 mouseScreenPos = new Vector3(screenPosition.x, screenPosition.y, Mathf.Abs(Camera.main.transform.position.z));
+            Vector2 mouseScreenPos = new Vector3(screenPosition.x + 25, screenPosition.y - 15, Mathf.Abs(Camera.main.transform.position.z));
             worldTargetPos = Camera.main.ScreenToWorldPoint(mouseScreenPos);
-			DrawQuadraticCurve(ballPosition, worldTargetPos, worldTargetPos.y);
+
+            
+            DrawQuadraticCurve(ballPosition, worldTargetPos, worldTargetPos.y);
+
 
         }
         
     }
 
+    public void toggleVisuals(bool toggle)
+    {
+        if (toggle)
+        {
+            makeLineVisible();
+        }
+        else
+        {
+            makeLineInvisible();
+        }
+    }
+
+    public void makeLineInvisible()
+    {
+        lineRenderer.enabled = false;
+    }
+
+    public void makeLineVisible()
+    {
+        lineRenderer.enabled = true;
+    }
     public void DrawQuadraticCurve(Vector2 startPos, Vector2 endPos, float peakHeight)
     {
 		Vector2 midPoint = (startPos + endPos) * 0.5f;

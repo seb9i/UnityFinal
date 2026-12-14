@@ -10,13 +10,18 @@ public class PlayerScript : MonoBehaviour
 	public GameObject basketball;
 	public bool canShoot = true;
 	public BallScript basketballScript;
+	public RoundManager roundManager;
 	
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    
 	
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         basketballScript = basketball.GetComponent<BallScript>();
-		canShoot = true;
+		roundManager = roundManager.GetComponent<RoundManager>();
+
     }
 	
 	IEnumerator shoot_ball(){
@@ -24,10 +29,11 @@ public class PlayerScript : MonoBehaviour
 		Vector2 worldTargetPos = Camera.main.ScreenToWorldPoint(mouseScreenPos);
 
 		basketballScript.toss_ball_parabola(worldTargetPos, 75.0f);
-		canShoot = false;
+		roundManager.disableShooting();
+
 		yield return new WaitForSeconds(5f);	
-		basketballScript.reset_ball();
-		canShoot = true;
+		roundManager.swapActivePlayer();
+		roundManager.enableShooting();
 	}
 
     // Update is called once per frame
@@ -38,7 +44,7 @@ public class PlayerScript : MonoBehaviour
 
 		}
 		
-		if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && canShoot){
+		if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && roundManager.canShoot()){
 			
 			StartCoroutine(shoot_ball());
 		}

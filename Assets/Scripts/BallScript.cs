@@ -8,10 +8,20 @@ public class BallScript : MonoBehaviour
 	public int Score;
 	public TMP_Text scoreText;
 
+	public RoundManager roundManager;
+
+	public AudioClip groundSound; 
+	public AudioClip rimSound;
+
+	private AudioSource audioSource;
+	
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        roundManager = roundManager.GetComponent<RoundManager>();
+		audioSource = GetComponent<AudioSource>();
+
     }
 
     // Update is called once per frame
@@ -20,19 +30,26 @@ public class BallScript : MonoBehaviour
         
     }
 	
-	void updateScore(int newValue){
-		Score = newValue;
-		scoreText.text = Score.ToString();
-	}
-		
 	
-	
+
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Hoop"))
+        {
+            audioSource.PlayOneShot(rimSound);
+        }
+        if (collision.gameObject.CompareTag("Other"))
+        {
+            audioSource.PlayOneShot(groundSound);
+        }
+    }
 	private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.gameObject.name == "RimTrigger")
         {
             Debug.Log("Player entered the trigger!");
-			updateScore(Score + 1);
+			roundManager.updateScore();
         }
     }
 	
@@ -71,6 +88,35 @@ public class BallScript : MonoBehaviour
 		myRB.linearVelocity = new Vector2(vx, vy);
 	}
 	
+	public void toss_ball_endpoint(Vector2 targetPos, float launchAngleDeg) // easier to get ai to make shots consistently
+	{
+		unfreeze_ball();
+
+		float g = Mathf.Abs(Physics2D.gravity.y * myRB.gravityScale);
+
+		Vector2 displacement = targetPos - (Vector2)transform.position;
+
+		float dx = displacement.x;
+		float dy = displacement.y;
+		float dt = Time.fixedDeltaTime;
+
+		float absDx = Mathf.Abs(dx);
+
+		float angleRad = launchAngleDeg * Mathf.Deg2Rad;
+		float cosAngle = Mathf.Cos(angleRad);
+		float sinAngle = Mathf.Sin(angleRad);
+
+		float denominator = 2f * (absDx * Mathf.Tan(angleRad) - dy) * cosAngle * cosAngle;
+
+
+		float launchSpeed = Mathf.Sqrt((g * absDx * absDx) / denominator);
+
+		float vx = launchSpeed * cosAngle * Mathf.Sign(dx);
+		float vy = launchSpeed * sinAngle + (0.5f * g * dt);
+
+
+		myRB.linearVelocity = new Vector2(vx, vy);
+	}
 	public void freeze_ball(){
 		myRB.constraints = RigidbodyConstraints2D.FreezeAll;
 	}
